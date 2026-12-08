@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-04T05:09:31Z",
+  "generated": "2026-12-08T15:29:20Z",
   "papers": [
     {
       "slug": "anomalies-mtsad-univariate",
@@ -45,7 +45,7 @@
         },
         {
           "title": "ST-CCGN: Spatiotemporal Co-Clustering Graph Network for Multivariate Time-Series Anomaly Detection in Industrial Control Systems",
-          "authors": "Ya-Wen Xue, Ze-Yu Yang, David K. Y. Yau, Rui-Long Deng",
+          "authors": "Yawen Xue, Zeyu Yang, David K. Y. Yau, Ruilong Deng",
           "year": 2026,
           "date": "",
           "venue": "IEEE Transactions on Industrial Cyber-Physical Systems",
