@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-17T10:58:21Z",
+  "generated": "2026-12-18T10:29:55Z",
   "papers": [
     {
       "slug": "anomalies-mtsad-univariate",
@@ -45,7 +45,7 @@
         },
         {
           "title": "ST-CCGN: Spatiotemporal Co-Clustering Graph Network for Multivariate Time-Series Anomaly Detection in Industrial Control Systems",
-          "authors": "Yawen Xue, Zeyu Yang, David K. Y. Yau, Ruilong Deng",
+          "authors": "Ya-Wen Xue, Ze-Yu Yang, David K. Y. Yau, Rui-Long Deng",
           "year": 2026,
           "date": "",
           "venue": "IEEE Transactions on Industrial Cyber-Physical Systems",
@@ -77,7 +77,7 @@
         },
         {
           "title": "Evaluating univariate time series anomaly detection: Results and practical guidelines from the UCR Anomaly Archive",
-          "authors": "Diletta Cacciagrano, Flavio Corradini, Avdil Mehmeti, Marco Piangerelli, Martina Zannotti",
+          "authors": "Diletta Romana Cacciagrano, Flavio Corradini, Avdil Mehmeti, Marco Piangerelli, Martina Zannotti",
           "year": 2026,
           "date": "2026-08-08",
           "venue": "Intelligent Systems with Applications",
