@@ -7,7 +7,7 @@ template = "talk.html"
 venue = "KDD 2026, Mining and Learning from Time Series Workshop (MILETS)"
 location = "Jeju, South Korea"
 kind = "contributed"
-status = "upcoming"
+status = "given"
 when = "10 August 2026 at 15:30 KST"
 period = "Aug 2026"
 image = "/pub_img/kdd.png"
@@ -32,8 +32,8 @@ pdf = "/talks/milets-kdd-2026/milets-kdd-2026-slides.pdf"
 pptx = "/talks/milets-kdd-2026/milets-kdd-2026-slides.pptx"
 
 [[extra.milestones]]
-date = "2026-07-30"
-status = "upcoming"
+date = "2026-08-10"
+status = "given"
 venue = "KDD 2026, Mining and Learning from Time Series Workshop (MILETS)"
 +++
 

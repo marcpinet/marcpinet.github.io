@@ -41,25 +41,20 @@ template = "about.html"
 </div>
 
 <div class="entry-description">
-Self-supervised detection and interpretation of anomalies in time series data for large-scale network security. Anomaly detectors flag that \emph{something} happened, but never \emph{what}. My thesis addresses this gap, from detecting anomalies to characterizing and interpreting them in natural language, sparing experts the manual investigation of each alarm and reducing intervention costs.
+Self-supervised detection and interpretation of anomalies in time series data for large-scale network security. Anomaly detectors flag that <em>something</em> happened, but never <em>what</em>. My thesis addresses this gap, from detecting anomalies to characterizing and interpreting them in natural language, sparing experts the manual investigation of each alarm and reducing intervention costs.
 </div>
 
 <div class="fields">
-<span class="field-tag">Anomaly Detection</span>
-<span class="field-tag">Anomaly Interpretation</span>
-<span class="field-tag">Self-Supervised Learning</span>
 <span class="field-tag">Time Series Analysis</span>
+<span class="field-tag">Anomaly Detection</span>
+<span class="field-tag">Data Mining</span>
 <span class="field-tag">Machine Learning</span>
-<span class="field-tag">Deep Learning</span>
-<span class="field-tag">Large Language Models (LLMs)</span>
-<span class="field-tag">Retrieval-Augmented Generation (RAG)</span>
-<span class="field-tag">GraphRAG</span>
-<span class="field-tag">Knowledge Graphs</span>
-<span class="field-tag">Chain of Thought (CoT)</span>
-<span class="field-tag">Research and Development</span>
-<span class="field-tag">Linear Algebra</span>
+<span class="field-tag">Interpretability</span>
+<span class="field-tag">Model Evaluation</span>
 <span class="field-tag">Statistics</span>
-<span class="field-tag">Probability</span>
+<span class="field-tag">Large Language Models (LLMs)</span>
+<span class="field-tag">Deep Learning</span>
+<span class="field-tag">Self-Supervised Learning</span>
 </div>
 
 </div>

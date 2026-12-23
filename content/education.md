@@ -39,16 +39,15 @@ CIFRE (Industrial Convention of Training through Research) in partnership with O
 </div>
 
 <div class="fields">
-<span class="field-tag">Deep Learning</span>
-<span class="field-tag">Anomaly Detection</span>
-<span class="field-tag">Anomaly Interpretation</span>
-<span class="field-tag">Self-Supervised Learning</span>
 <span class="field-tag">Time Series Analysis</span>
+<span class="field-tag">Anomaly Detection</span>
+<span class="field-tag">Machine Learning</span>
 <span class="field-tag">Interpretability</span>
-<span class="field-tag">Linear Algebra</span>
+<span class="field-tag">Model Evaluation</span>
 <span class="field-tag">Statistics</span>
-<span class="field-tag">Probability</span>
-<span class="field-tag">Research and Development</span>
+<span class="field-tag">Research Ethics</span>
+<span class="field-tag">Deep Learning</span>
+<span class="field-tag">Self-Supervised Learning</span>
 </div>
 
 </div>
