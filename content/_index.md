@@ -7,12 +7,11 @@ name = "Marc Pinet"
 photo = "/me.jpg"
 
 interests = [
-    "Deep Learning",
     "Machine Learning",
-    "Representation Learning",
+    "Deep Learning",
     "Time Series Analysis",
     "Anomaly Detection",
-    "Anomaly Interpretation",
+    "Data Mining",
     "Large Language Models (LLMs)",
 ]
 
