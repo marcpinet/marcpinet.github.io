@@ -122,12 +122,21 @@
        Only appended where the sentence is about the talk HAPPENING: on "accepted" it would
        read as the acceptance date instead. #}
     {% set onw = "" %}{% if p.extra.when %}{% set onw = ' on ' ~ p.extra.when %}{% endif %}
-    {% if st == "accepted" %}{% set body = 'My talk "' ~ titlelink ~ '" was accepted' ~ atv ~ '.' %}
-    {% elif st == "invited" %}{% set body = 'I was invited to speak' ~ atv ~ onw ~ ': "' ~ titlelink ~ '".' %}
-    {% elif st == "upcoming" %}{% set body = `I'll be giving a talk, "` ~ titlelink ~ '"' ~ atv ~ onw ~ '.' %}
-    {% else %}{% set body = 'I gave a talk, "' ~ titlelink ~ '"' ~ atv ~ onw ~ '.' %}{% endif %}
+    {# Presenting one's own accepted paper (`kind` = contributed, the default) is not called a
+       talk: that word is kept for invited talks, keynotes and panels. #}
+    {% if p.extra.kind | default(value="contributed") == "contributed" and st != "invited" %}
+      {% set lbl = "presentation" %}
+      {% if st == "accepted" %}{% set body = 'My paper "' ~ titlelink ~ '" was accepted for a presentation' ~ atv ~ '.' %}
+      {% elif st == "upcoming" %}{% set body = `I'll be presenting my paper "` ~ titlelink ~ '"' ~ atv ~ onw ~ '.' %}
+      {% else %}{% set body = 'I presented my paper "' ~ titlelink ~ '"' ~ atv ~ onw ~ '.' %}{% endif %}
+    {% else %}
+      {% set lbl = "talk" %}
+      {% if st == "accepted" %}{% set body = 'My talk "' ~ titlelink ~ '" was accepted' ~ atv ~ '.' %}
+      {% elif st == "invited" %}{% set body = 'I was invited to speak' ~ atv ~ onw ~ ': "' ~ titlelink ~ '".' %}
+      {% elif st == "upcoming" %}{% set body = `I'll be giving a talk, "` ~ titlelink ~ '"' ~ atv ~ onw ~ '.' %}
+      {% else %}{% set body = 'I gave a talk, "' ~ titlelink ~ '"' ~ atv ~ onw ~ '.' %}{% endif %}
+    {% endif %}
     {% if p.extra.link_pending %}{% set body = body ~ ' <em>Presentation link coming soon.</em>' %}{% endif %}
-    {% set lbl = "talk" %}
     {% set img_path = p.extra.image | default(value="") %}
     {% set thumb_logo = p.extra.logo | default(value=false) %}
   {% else %}

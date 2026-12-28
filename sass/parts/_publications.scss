@@ -36,6 +36,26 @@ body[data-page="service"] h2 {
   border-bottom: 1px solid var(--border);
 }
 
+/* The paper's own figure, above its title. White behind it: figures are drawn for paper. */
+.pub-fig {
+  display: block;
+  margin: 0.3rem 0 1rem;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  overflow: hidden;
+  background: #fff;
+
+  &:hover {
+    border-color: var(--accent);
+  }
+
+  img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+}
+
 .pub-title {
   font-family: var(--font-serif);
   font-size: 1.02rem;
@@ -138,8 +158,9 @@ body[data-page="service"] h2 {
   border: none;
 }
 
-/* Talk statuses: a delivered/invited talk reads like an accepted paper. */
+/* Talk statuses: a delivered/invited talk or a presented paper reads like an accepted paper. */
 .pub-status.given,
+.pub-status.presented,
 .pub-status.invited {
   color: var(--chip-green);
   background: var(--chip-green-bg);

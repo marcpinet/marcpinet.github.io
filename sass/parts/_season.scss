@@ -1,0 +1,119 @@
+/* Seasonal effect of the homepage (js/seasons/). Off by default: js/season-toggle.js sets
+   data-season on the band when the visitor turns it on. It never leaves the band. */
+.season-toggle {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 7px;
+
+  &[hidden] {
+    display: none;
+  }
+
+  /* one icon per season, the script names the current one */
+  svg {
+    display: none;
+    width: 14px;
+    height: 14px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.7;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  @each $season in winter, spring, summer, autumn {
+    &[data-season="#{$season}"] svg[data-for="#{$season}"] {
+      display: block;
+    }
+  }
+
+  &[aria-pressed="true"] {
+    color: var(--accent);
+    border-color: var(--accent);
+    background: var(--accent-soft);
+  }
+}
+
+.hero-band {
+  position: relative;
+
+  &[data-season] .hero-inner {
+    padding-bottom: 3.7rem; /* room for the ground */
+  }
+
+  &[data-season] :is(.hero-badge, .hero-link) {
+    background: var(--bg);
+  }
+
+  &:is([data-season="winter"], [data-season="autumn"]) {
+    background: linear-gradient(var(--season-sky) 70%, var(--bg));
+  }
+}
+
+[data-theme="light"] .hero-band {
+  &[data-season="winter"] { --season-sky: #e3eaf3; }
+  &[data-season="autumn"] { --season-sky: #e4e8ec; }
+
+  /* the water is darker than the page: keep the text readable on it */
+  &[data-season="summer"] {
+    --text-muted: rgba(20, 20, 20, 0.68);
+
+    .hero-bio a { color: var(--accent-hover); }
+  }
+}
+
+[data-theme="dark"] .hero-band {
+  &[data-season="winter"] { --season-sky: #161b26; }
+  &[data-season="autumn"] { --season-sky: #161a1f; }
+}
+
+.season-layer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.45s;
+
+  canvas {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: block; /* sized by season.js */
+  }
+
+  .hero-band[data-season] & {
+    opacity: 1;
+  }
+
+  /* snow and rain fall in front of the text, plants and water stay behind it */
+  &:is([data-season="winter"], [data-season="autumn"]) {
+    z-index: 2;
+  }
+
+  &[data-season="summer"] {
+    -webkit-mask-image: linear-gradient(#000 calc(100% - 74px), transparent);
+            mask-image: linear-gradient(#000 calc(100% - 74px), transparent);
+  }
+}
+
+/* In the pool, the photo and the links can be dragged. */
+.hero-band[data-season="summer"] {
+  :is(.hero-badge, .hero-link, .hero-photo) {
+    touch-action: pan-y;
+    -webkit-user-select: none;
+            user-select: none;
+    -webkit-user-drag: none;
+  }
+
+  .hero-photo {
+    cursor: grab;
+  }
+}
+
+/* No button for visitors who ask for less motion. */
+@media (prefers-reduced-motion: reduce) {
+  .season-toggle {
+    display: none;
+  }
+}

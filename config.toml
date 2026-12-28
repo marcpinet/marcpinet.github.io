@@ -38,11 +38,22 @@ menu = [
     { name = "Misc.", url = "/misc", weight = 6 },
 ]
 
+# Profile links under the homepage bio, in display order. `icon` picks the logo in
+# macros::social_icon.
 socials = [
-    { name = "Email", url = "mailto:marc.pinet.06@gmail.com" },
-    { name = "Scholar", url = "https://scholar.google.com/citations?user=NsXT970AAAAJ" },
-    { name = "GitHub", url = "https://github.com/marcpinet/" },
-    { name = "LinkedIn", url = "https://www.linkedin.com/in/marc-pinet/" },
-    { name = "X", url = "https://x.com/marcpinet0/" },
-    { name = "CV", url = "https://raw.githubusercontent.com/marcpinet/marcpinet.github.io/cv/cv.pdf" },
+    { name = "Email", icon = "email", url = "mailto:marc.pinet.06@gmail.com" },
+    { name = "CV", icon = "cv", url = "https://raw.githubusercontent.com/marcpinet/marcpinet.github.io/cv/cv.pdf" },
+    { name = "LinkedIn", icon = "linkedin", url = "https://www.linkedin.com/in/marc-pinet/" },
+    { name = "Google Scholar", icon = "scholar", url = "https://scholar.google.com/citations?user=NsXT970AAAAJ" },
+    { name = "GitHub", icon = "github", url = "https://github.com/marcpinet/" },
+    { name = "X", icon = "x", url = "https://x.com/marcpinet0/" },
+    { name = "DBLP", icon = "dblp", url = "https://dblp.org/pid/439/5255.html" },
+    { name = "ResearchGate", icon = "researchgate", url = "https://www.researchgate.net/profile/Marc-Pinet-2" },
+    { name = "ORCID", icon = "orcid", url = "https://orcid.org/0009-0008-3955-2642" },
+    { name = "HAL", icon = "hal", url = "https://hal.science/search/index/?q=*&authIdHal_s=marc-pinet" },
+    { name = "Semantic Scholar", icon = "semanticscholar", url = "https://www.semanticscholar.org/author/2439961296" },
 ]
+
+# Whose repositories count in the homepage "GitHub stars" total (other teams' repos in
+# data/github_stars.json are left out). Lowercase, like the names in that file.
+github_user = "marcpinet"

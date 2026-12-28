@@ -25,10 +25,9 @@
   {% endif %}
 
   {# ---- Talks ---- #}
-  {# A CONTRIBUTED talk (presenting one's own accepted paper) is not service — it belongs to
-     the publication, which links to it. Only invited talks / keynotes / panels show up here,
-     so a talk has to opt in with `kind` (default "contributed"). Contributed talks still get
-     their own page and a News line. #}
+  {# Presenting one's own accepted paper (`kind` = "contributed", the default) is neither a talk
+     nor service — it belongs to the publication, which links to it, and still gets its own page
+     and a News line. Only invited talks / keynotes / panels show up here, by setting `kind`. #}
   {% set talks = get_section(path="talks/_index.md") %}
   {% set_global service_talks = [] %}
   {% for p in talks.pages %}

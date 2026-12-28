@@ -8,7 +8,6 @@ photo = "/me.jpg"
 
 interests = [
     "Machine Learning",
-    "Deep Learning",
     "Time Series Analysis",
     "Anomaly Detection",
     "Data Mining",

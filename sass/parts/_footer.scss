@@ -25,12 +25,6 @@
   border-bottom: 1px solid var(--accent);
 }
 
-.site-footer-socials {
-  display: flex;
-  gap: 1rem;
-  flex-wrap: wrap;
-}
-
 @media (max-width: 600px) {
   .site-footer {
     flex-direction: column;

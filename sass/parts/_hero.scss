@@ -1,8 +1,31 @@
+/* The homepage is a full-width band (bio and links) followed by the usual column. */
+body[data-page=""] main {
+  max-width: none;
+  padding: 0;
+}
+
+.hero-inner,
+.home-body {
+  max-width: var(--content-width);
+  margin: 0 auto;
+  padding: 0 1.5rem;
+}
+
+.hero-inner {
+  position: relative;
+  z-index: 1;
+  padding-top: 3rem;
+  padding-bottom: 1.1rem;
+}
+
+.home-body {
+  padding-bottom: 5rem;
+}
+
 .hero {
   display: grid;
   grid-template-columns: 108px 1fr;
   gap: 1.75rem;
-  margin-bottom: 1rem;
   align-items: start;
 }
 
@@ -19,9 +42,88 @@
   font-family: var(--font-serif);
   font-size: 1.9rem;
   font-weight: 600;
-  margin: -4px 0 0.25rem;
+  margin: -4px 0 0;
   letter-spacing: -0.015em;
   line-height: 1.15;
+}
+
+/* Name on the left, counters on the right; the counters wrap below on small screens. */
+.hero-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.35rem 1rem;
+  margin-bottom: 0.3rem;
+}
+
+.hero-badges,
+.hero-links {
+  display: flex;
+  flex-wrap: wrap;
+  margin: 0;
+}
+
+.hero-badges {
+  gap: 0.4rem;
+}
+
+.hero-links {
+  gap: 0.45rem;
+  margin-top: 1.15rem;
+}
+
+.hero-badge,
+.hero-link {
+  display: inline-flex;
+  align-items: center;
+  font-family: var(--font-sans);
+  line-height: 1.5;
+  white-space: nowrap;
+  color: var(--text-muted);
+  border: 1px solid var(--border-strong);
+  border-radius: 3px;
+
+  svg {
+    flex: none;
+    display: block;
+  }
+
+  &:hover {
+    color: var(--accent);
+    border-color: var(--accent);
+  }
+}
+
+.hero-badge {
+  gap: 0.36rem;
+  padding: 2px 7px;
+  font-size: 0.7rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+
+  svg {
+    width: 12px;
+    height: 12px;
+  }
+
+  b {
+    font-weight: 600;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.hero-link {
+  gap: 0.42rem;
+  padding: 3px 10px 3px 8px;
+  font-size: 0.8rem;
+  border-color: var(--border);
+
+  svg {
+    width: 14px;
+    height: 14px;
+  }
 }
 
 .hero-position {
@@ -49,6 +151,10 @@
 
 .hero-bio p {
   margin: 0 0 0.75rem;
+
+  &:last-child {
+    margin-bottom: 0;
+  }
 }
 
 .hero-bio > p:first-of-type::first-letter {
@@ -82,12 +188,17 @@
   }
 }
 
-/* Hero multivariate anomaly-detection vignette (canvas). Decorative; edges fade via a mask. */
+/* Hero multivariate anomaly-detection vignette (canvas, js/strip.js). Edges fade via a mask. */
 .hero-tsad {
   position: relative;
   width: 100%;
   height: 120px;
-  margin: 1.75rem 0 2rem;
+  margin: 0.4rem 0 1.2rem;
+  touch-action: pan-y; /* the strip follows a finger sideways, the page still scrolls */
+
+  & + script + script + h2 {
+    margin-top: 1.6rem;
+  }
 }
 
 .hero-tsad-canvas {
@@ -124,15 +235,39 @@
   font-size: 0.88rem;
   color: var(--text-muted);
   line-height: 1.85;
+  overflow: hidden; /* clips the dot of the first interest of each line */
 }
 
-.interests .bullet {
-  color: var(--accent);
-  margin: 0 0.4rem;
-  opacity: 0.55;
+.interests-row {
+  display: block;
+  margin-left: -1.7rem;
+}
+
+.interest {
+  display: inline-block;
+  position: relative;
+  padding-left: 1.7rem;
+  white-space: nowrap; /* a line never breaks inside an interest */
+
+  &::before {
+    content: "·";
+    position: absolute;
+    left: 0.72rem;
+    color: var(--accent);
+    opacity: 0.55;
+  }
 }
 
 @media (max-width: 600px) {
+  .hero-inner {
+    padding-top: 2rem;
+  }
+  .home-body {
+    padding-bottom: 3rem;
+  }
+  .hero-top {
+    margin-bottom: 0.8rem;
+  }
   .hero {
     grid-template-columns: 1fr;
     gap: 1.25rem;

@@ -18,6 +18,10 @@
         <div class="pub-year">{{ pub_year }}</div>
       {% endif %}
       <div class="pub-entry">
+        {% if p.extra.image %}
+          {% set fig = get_image_metadata(path="static" ~ p.extra.image) %}
+          <a class="pub-fig" href="{{ p.permalink }}"><img src="{{ get_url(path=p.extra.image) }}" width="{{ fig.width }}" height="{{ fig.height }}" alt="Main figure of &quot;{{ p.title }}&quot;"></a>
+        {% endif %}
         <div class="pub-title"><a href="{{ p.permalink }}">{{ p.title }}</a></div>
         {% if p.extra.authors %}
           <div class="pub-authors">{{ p.extra.authors | safe }}</div>

@@ -72,7 +72,8 @@
   background: var(--accent);
 }
 
-.theme-toggle {
+.theme-toggle,
+.season-toggle {
   font-family: var(--font-sans);
   background: none;
   border: 1px solid var(--border-strong);
@@ -87,7 +88,8 @@
   white-space: nowrap;
 }
 
-.theme-toggle:hover {
+.theme-toggle:hover,
+.season-toggle:hover {
   border-color: var(--accent);
   color: var(--accent);
 }
