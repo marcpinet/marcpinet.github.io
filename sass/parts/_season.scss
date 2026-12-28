@@ -45,6 +45,17 @@
     background: var(--bg);
   }
 
+  /* fingers: sideways plays with the effect, up and down scrolls (see js/seasons/season.js) */
+  &[data-season] {
+    touch-action: pan-y pinch-zoom;
+
+    @media (pointer: coarse) {
+      -webkit-user-select: none;
+              user-select: none;
+      -webkit-touch-callout: none;
+    }
+  }
+
   &:is([data-season="winter"], [data-season="autumn"]) {
     background: linear-gradient(var(--season-sky) 70%, var(--bg));
   }
@@ -97,10 +108,20 @@
   }
 }
 
+/* The snow on the ground can be picked up. */
+.hero-band[data-season="winter"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 2; /* over .hero-inner, in the empty space under the links */
+  height: 3.4rem;
+  touch-action: none;
+}
+
 /* In the pool, the photo and the links can be dragged. */
 .hero-band[data-season="summer"] {
   :is(.hero-badge, .hero-link, .hero-photo) {
-    touch-action: pan-y;
+    touch-action: none;
     -webkit-user-select: none;
             user-select: none;
     -webkit-user-drag: none;

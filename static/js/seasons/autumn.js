@@ -18,14 +18,6 @@ export default class Autumn extends Season {
     this.K = [];
     this.L = [];
     this.U = null;
-    this.up = () => {
-      if (this.shut) {
-        this.shut = 0;
-        this.pop = 1;
-      }
-    };
-    addEventListener('pointerup', this.up);
-    addEventListener('pointercancel', this.up);
     this.zone.addEventListener('pointerleave', (e) => {
       if (e.pointerType !== 'touch') {
         this.P.x = this.P.y = -9999;
@@ -199,10 +191,23 @@ export default class Autumn extends Season {
     this.D = [];
     for (const f of this.V) if (f.st === 'u') this.off1(f, G, f.u * 1.6, -90 - 60 * Math.random());
   }
+  // a finger can carry the umbrella by any part of it; the mouse always does
+  grab(x, y, link) {
+    if (link || !this.touch) return false;
+    const [u, v] = this.loc(x, y);
+    if (Math.abs(u) > 74 || v < -125 || v > 34) return false;
+    this.grip = [this.U.x - x, this.U.y - y];
+    return true;
+  }
+  drop() {
+    this.free = 1;
+    this.grip = null;
+  }
   tap(x, y) {
-    if (!this.active) return;
     const Y = y;
     this.shut = 1;
+    this.free = 0;
+    this.st = 0;
     for (const l of this.L)
       if (x > l.x && x < l.x + l.w && Y > l.y && Y < l.y + l.h) {
         if (l.e.animate)
@@ -247,10 +252,13 @@ export default class Autumn extends Season {
       U = this.U,
       P = this.P,
       W = 46 * Math.sin(T * 0.16) + 26 * Math.sin(T * 0.43 + 2) + 30;
-    const held = P.x > -9000,
+    // a finger that scrolls the page does not call the umbrella
+    const mine = !this.touch || this.grip || (this.down && this.down.moved),
+      held = P.x > -9000 && mine,
       S = held ? null : this.seat(),
-      tx = held ? P.x + 3 : S[0],
-      ty = held ? P.y + 6 : S[1],
+      g = this.grip || [3, 6],
+      tx = held ? P.x + g[0] : S[0],
+      ty = held ? P.y + g[1] : S[1],
       x0 = U.x,
       y0 = U.y,
       k = 1 - Math.exp(-dt * (held ? 26 : 9));
@@ -273,6 +281,14 @@ export default class Autumn extends Season {
     U.co += ((ct - U.cv) * 210 - U.co * 13) * dt;
     U.cv = Math.max(-1, Math.min(1.25, U.cv + U.co * dt));
     if (c0 < 0 && U.cv >= 0) this.spray(0.8);
+    // released: opens again, once it had the time to close
+    if (this.shut) {
+      this.st += dt;
+      if (this.free && this.st > 0.13) {
+        this.shut = 0;
+        this.pop = 1;
+      }
+    }
     U.oo += (((this.shut ? 0.04 : 1) - U.op) * 260 - U.oo * 19) * dt;
     U.op = Math.max(0.02, Math.min(1.12, U.op + U.oo * dt));
     if (this.pop && U.op > 0.72) {

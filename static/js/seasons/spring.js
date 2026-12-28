@@ -192,7 +192,6 @@ export default class Spring extends Season {
       });
   }
   tap(x, y) {
-    if (!this.active) return;
     this.G.push({ x, y: y + 6, p: 620, t: 0 });
   }
   tick(dt) {
@@ -203,7 +202,7 @@ export default class Spring extends Season {
       if (h.g < 1) h.g += dt * 0.42 * h.sp;
       if (h.g > 0.55 && h.op < 1 && !h.bare) h.op = Math.min(1, h.op + dt * 0.8);
       const [x, y] = this.tip(h),
-        w = this.wind(x, y, 34),
+        w = this.wind(x, y, this.touch ? 54 : 34),
         s = Math.hypot(w[0], w[1]),
         br = 5 * Math.sin(T * 0.8 + h.x * 0.008) + 3 * Math.sin(T * 1.7 + h.p);
       h.om +=

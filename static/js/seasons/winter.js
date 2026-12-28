@@ -19,47 +19,6 @@ export default class Winter extends Season {
     this.L = [];
     this.gr = {};
     this.sp = {};
-    this.up = () => {
-      const b = this.hd;
-      if (!b) return;
-      this.hd = null;
-      document.body.style.userSelect = '';
-      const p = (this.hs || [])[0],
-        d = p ? Math.max(0.016, this.T - p[2] + 0.008) : 1;
-      let vx = p ? (this.P.x - p[0]) / d : 0,
-        vy = p ? (this.P.y - p[1]) / d : 0;
-      const s = Math.hypot(vx, vy),
-        f = 0.8 * (s > 1700 ? 1700 / s : 1);
-      b.x = this.P.x;
-      b.y = this.P.y;
-      b.vx = vx * f;
-      b.vy = vy * f;
-      b.t = 0;
-      b.tf = s > 420 ? 0.3 : 0;
-      this.hs = [];
-      if (s < 560)
-        for (const a of this.B)
-          if (
-            a !== b &&
-            (a.on || a.sup) &&
-            !this.B.some((q) => q.sup === a) &&
-            Math.abs(b.x - a.x) < a.r + b.r * 0.7 &&
-            b.y < a.y + 6 &&
-            b.y > a.y - a.r - b.r - 50
-          ) {
-            this.stackOn(b, a);
-            break;
-          }
-    };
-    addEventListener('pointerup', this.up);
-    addEventListener('pointercancel', this.up);
-    this.zone.addEventListener(
-      'touchmove',
-      (e) => {
-        if (this.hd && e.cancelable) e.preventDefault();
-      },
-      { passive: false },
-    );
     return true;
   }
   stackOn(b, a) {
@@ -305,48 +264,116 @@ export default class Winter extends Season {
       });
     this.dust(x, y - 2, 5, 0, -30, 50);
   }
-  tap(x, y) {
-    if (!this.active) return;
-    const Y = y;
+  // held above a finger, which would hide it
+  get lift() {
+    return this.touch ? 34 : 0;
+  }
+  // a ball, or the snow of the ground to make one
+  grab(x, y, link) {
+    if (link) return false;
+    const reach = this.touch ? 24 : 9;
     let b = null,
       bd = 1e9;
     for (const q of this.B) {
-      const d = Math.hypot(q.x - x, q.y - Y);
-      if (d < q.r + 9 && d < bd) {
+      const d = Math.hypot(q.x - x, q.y - y);
+      if (d < q.r + reach && d < bd) {
         bd = d;
         b = q;
       }
     }
-    if (!b)
-      for (const l of this.L) {
-        if (!l.big || x < l.x + 3 || x > l.x + l.w - 3) continue;
-        const j = this.bin(l, x);
-        if (Y < l.b[j] - l.h[j] - 9 || Y > l.b[j] + 5 || l.h[j] < 2.5) continue;
-        let q = 0;
-        for (let i = this.bin(l, x - 28), e = this.bin(l, x + 28); i <= e; i++) {
-          const c = Math.max(0, l.h[i] - 1.2) * Math.max(0, 1 - ((l.x + i * 2 + 1 - x) / 29) ** 2);
-          l.h[i] -= c;
-          q += c * 2;
-        }
-        if (q > 50) {
-          b = this.ball(x, Y, Math.max(6, Math.min(12, Math.sqrt((q * 0.4) / 3.14))));
-          this.B.push(b);
-          this.dust(x, Y, 8, 0, -20, 50);
-        }
-        break;
-      }
-    if (b) {
-      for (const q of this.B)
-        if (q.sup === b) {
-          q.sup = null;
-          q.vy = 0;
-        }
-      b.on = b.sup = null;
-      this.hd = b;
-      this.hs = [];
-      document.body.style.userSelect = 'none';
-      return;
+    if (b) return this.take(b);
+    for (const l of this.L) {
+      if (!l.big || x < l.x + 3 || x > l.x + l.w - 3) continue;
+      const j = this.bin(l, x);
+      if (
+        y < l.b[j] - l.h[j] - reach ||
+        y > l.b[j] + (this.touch ? 40 : 5) ||
+        l.h[j] < (this.touch ? 1.4 : 2.5)
+      )
+        continue;
+      if (!this.touch) return this.gather(l, x, y);
+      // a finger may want to sweep sideways or to pick up: drag() will tell
+      this.scoop = { l, x, y, side: false };
+      return true;
     }
+    return false;
+  }
+  drag(x, y) {
+    const s = this.scoop;
+    if (!s || s.side) return;
+    const up = s.y - y,
+      side = Math.abs(x - s.x);
+    if (up > 12 && up > side) {
+      this.scoop = null;
+      this.gather(s.l, s.x, s.y);
+    } else if (side > 10) s.side = true;
+  }
+  gather(l, x, y) {
+    const wide = this.touch ? 44 : 28; // a finger takes a larger handful
+    let q = 0;
+    for (let i = this.bin(l, x - wide), e = this.bin(l, x + wide); i <= e; i++) {
+      const c =
+        Math.max(0, l.h[i] - 1.2) * Math.max(0, 1 - ((l.x + i * 2 + 1 - x) / (wide + 1)) ** 2);
+      l.h[i] -= c;
+      q += c * 2;
+    }
+    if (q <= (this.touch ? 20 : 50)) return false;
+    const b = this.ball(
+      x,
+      y,
+      Math.max(this.touch ? 9 : 6, Math.min(12, Math.sqrt((q * 0.4) / 3.14))),
+    );
+    this.B.push(b);
+    this.dust(x, y, 8, 0, -20, 50);
+    return this.take(b);
+  }
+  take(b) {
+    for (const q of this.B)
+      if (q.sup === b) {
+        q.sup = null;
+        q.vy = 0;
+      }
+    b.on = b.sup = null;
+    this.hd = b;
+    this.hs = [];
+    document.body.style.userSelect = 'none';
+    return true;
+  }
+  drop() {
+    this.scoop = null;
+    const b = this.hd;
+    if (!b) return;
+    this.hd = null;
+    document.body.style.userSelect = '';
+    const p = (this.hs || [])[0],
+      d = p ? Math.max(0.016, this.T - p[2] + 0.008) : 1;
+    let vx = p ? (this.P.x - p[0]) / d : 0,
+      vy = p ? (this.P.y - p[1]) / d : 0;
+    const s = Math.hypot(vx, vy),
+      f = 0.8 * (s > 1700 ? 1700 / s : 1);
+    b.x = this.P.x;
+    b.y = this.P.y - this.lift;
+    b.vx = vx * f;
+    b.vy = vy * f;
+    b.t = 0;
+    b.tf = s > 420 ? 0.3 : 0;
+    this.hs = [];
+    if (s < 560)
+      for (const a of this.B)
+        if (
+          a !== b &&
+          (a.on || a.sup) &&
+          !this.B.some((q) => q.sup === a) &&
+          Math.abs(b.x - a.x) < a.r + b.r * 0.7 &&
+          b.y < a.y + 6 &&
+          b.y > a.y - a.r - b.r - 50
+        ) {
+          this.stackOn(b, a);
+          break;
+        }
+  }
+  tap(x, y) {
+    const Y = y;
     for (const l of this.L)
       if (!l.fl && x > l.x && x < l.x + l.w && Y > l.y - 2 && Y < l.y + l.bh) {
         this.bump(l.e0, 1);
@@ -360,13 +387,14 @@ export default class Winter extends Season {
   }
   sweep(x0, y0, x1, y1, vx, vy) {
     const dir = Math.sign(x1 - x0),
-      sp = Math.hypot(vx, vy);
+      sp = Math.hypot(vx, vy),
+      more = this.touch ? 16 : 0; // a finger is less precise
     for (const l of this.L) {
       const a = Math.min(y0, y1),
         z = Math.max(y0, y1);
       if (
-        z < l.y - l.cap * 1.6 - 14 ||
-        a > l.y + l.r + 8 ||
+        z < l.y - l.cap * 1.6 - 14 - more ||
+        a > l.y + l.r + 8 + more ||
         Math.max(x0, x1) + 19 < l.x ||
         Math.min(x0, x1) - 19 > l.x + l.w
       )
@@ -383,7 +411,7 @@ export default class Winter extends Season {
           Y = y0 + (y1 - y0) * t,
           D = Math.max(0, Math.min(x0, x1) - X, X - Math.max(x0, x1)),
           T = l.b[j] - l.h[j];
-        if (Y < T - 11 || Y > l.b[j] + 9 || l.h[j] < 1) continue;
+        if (Y < T - 11 - more || Y > l.b[j] + 9 + more || l.h[j] < 1) continue;
         const f = Math.max(0, Math.min(1, (18 - D) / 12)),
           k = f * f * (3 - 2 * f),
           g = 1.1 + Math.max(0, l.h[j] - 1.1) * (1 - k);
@@ -444,10 +472,7 @@ export default class Winter extends Season {
     }
   }
   tick(dt) {
-    if (!this.active) {
-      if (this.hd) this.up();
-      return;
-    }
+    if (!this.active) return;
     const T = this.T,
       H = this.h;
     this.fl = (this.fl === undefined ? 9 : this.fl) - dt;
@@ -461,7 +486,7 @@ export default class Winter extends Season {
       const vx = (x1 - x0) / d,
         vy = (y1 - y0) / d,
         sp = Math.hypot(vx, vy);
-      if (!this.hd) this.sweep(x0, y0, x1, y1, vx, vy);
+      if (!this.hd && !(this.scoop && !this.scoop.side)) this.sweep(x0, y0, x1, y1, vx, vy);
       for (const f of this.F) {
         const D = Math.hypot(f.x - x1, f.y - y1);
         if (D < 120) {
@@ -625,7 +650,7 @@ export default class Winter extends Season {
         const k = Math.min(1, dt * 28),
           px = b.x;
         b.x += (this.P.x - b.x) * k;
-        b.y += (this.P.y - b.y) * k;
+        b.y += (this.P.y - this.lift - b.y) * k;
         this.hs = (this.hs || []).filter((p) => this.T - p[2] < 0.11);
         this.hs.push([this.P.x, this.P.y, this.T]);
         b.a += ((b.x - px) / b.r) * 0.4;

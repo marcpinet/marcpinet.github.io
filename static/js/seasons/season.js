@@ -4,9 +4,15 @@
      fit()         after every size change
      tick(dt)      moves things, dt in seconds (called once more when turned off)
      paint()       draws
-     tap(x, y)     pointer pressed anywhere but on a link or a button (optional)
-   and reads: zone, canvas, w, h, d (pixel ratio), T (time), dark, active, P (pointer) and
-   seg, the pointer segments [x0, y0, x1, y1, dt] recorded since the last frame. */
+     grab(x, y, link)  pointer pressed: return true to hold what is there (optional)
+     drag(x, y)    the held thing follows the pointer (optional)
+     drop(down)    pointer released; down.held and down.moved tell what it did (optional)
+     tap(x, y)     press on nothing to hold, outside links (optional)
+   and reads: zone, canvas, w, h, d (pixel ratio), T (time), dark, active, touch, P (pointer)
+   and seg, the pointer segments [x0, y0, x1, y1, dt] recorded since the last frame.
+
+   Fingers: the band has `touch-action: pan-y`, so a sideways swipe plays with the effect and
+   a vertical one scrolls the page, except when grab() holds something. */
 
 export default class Season {
   constructor(zone, layer) {
@@ -16,8 +22,9 @@ export default class Season {
     this.active = false;
     this.T = 20;
     this.seg = [];
-    this.P = { x: -9999, y: -9999, vx: 0, vy: 0, n: -1e9 };
-    this.on = false;
+    this.P = { x: -9999, y: -9999, n: -1e9 };
+    this.down = null;
+    this.touch = false;
   }
 
   get dark() {
@@ -39,6 +46,8 @@ export default class Season {
   }
 
   stop() {
+    if (this.down && this.drop) this.drop(this.down);
+    this.down = null;
     this.active = false;
     if (!this.failed) this.tick(0); // let the effect release what it holds
     cancelAnimationFrame(this.raf);
@@ -68,8 +77,6 @@ export default class Season {
     this.last = now;
     if (this.visible === false || !this.w) return;
     this.T += dt;
-    if (now - this.P.n > 60) this.P.vx = this.P.vy = 0;
-    this.on = now - this.P.n < 2600;
     this.tick(dt);
     this.seg.length = 0;
     this.paint();
@@ -86,27 +93,75 @@ export default class Season {
     new IntersectionObserver((entries) => {
       this.visible = entries[0].isIntersecting;
     }).observe(this.zone);
-    this.zone.addEventListener('pointermove', (event) => {
-      if (!this.active) return;
-      const [x, y] = this.at(event);
-      const now = performance.now();
-      const P = this.P;
-      const dt = Math.max(6, now - P.n) / 1000;
-      if (now - P.n < 90) {
-        P.vx = (x - P.x) / dt;
-        P.vy = (y - P.y) / dt;
-        this.seg.push([P.x, P.y, x, y, dt]);
-      } else {
-        P.vx = P.vy = 0;
-      }
-      P.x = x;
-      P.y = y;
-      P.n = now;
+    this.zone.addEventListener('pointerdown', (event) => this.press(event));
+    addEventListener('pointermove', (event) => this.move(event));
+    addEventListener('pointerup', (event) => this.release(event));
+    addEventListener('pointercancel', (event) => this.release(event));
+    // A finger that holds something moves it, any other finger scrolls the page. This must be
+    // said on the very first move. On links it is left to CSS (touch-action: none), because
+    // cancelling a move there could also cancel the tap that opens them.
+    this.zone.addEventListener(
+      'touchmove',
+      (event) => {
+        const { down } = this;
+        if (down && down.held && !down.link && event.cancelable) event.preventDefault();
+      },
+      { passive: false },
+    );
+    // no link menu in the middle of a drag
+    this.zone.addEventListener('contextmenu', (event) => {
+      if (this.down && this.down.held && this.touch) event.preventDefault();
     });
-    this.zone.addEventListener('pointerdown', (event) => {
-      if (!this.active || !this.tap || event.target.closest('a, button')) return;
-      this.tap(...this.at(event));
-    });
+  }
+
+  press(event) {
+    if (!this.active || !event.isPrimary || event.button) return;
+    const [x, y] = this.at(event);
+    const link = event.target.closest('a, button') !== null;
+    this.touch = event.pointerType === 'touch';
+    // a finger was nowhere before it landed
+    Object.assign(this.P, { x, y, n: performance.now() });
+    this.down = {
+      x,
+      y,
+      id: event.pointerId,
+      link,
+      held: false,
+      moved: false,
+    };
+    this.down.held = Boolean(this.grab && this.grab(x, y, link));
+    // with a finger, wait for the release: it may be the start of a scroll or of a swipe
+    if (!this.down.held && !link && !this.touch && this.tap) this.tap(x, y);
+  }
+
+  move(event) {
+    if (!this.active || !event.isPrimary) return;
+    if (!(this.down && this.down.held) && !this.zone.contains(event.target)) return;
+    const [x, y] = this.at(event);
+    const now = performance.now();
+    const P = this.P;
+    // after a pause the pointer starts afresh, unless it is a finger still on the screen
+    if (now - P.n < 90 || (this.down && this.touch)) {
+      this.seg.push([P.x, P.y, x, y, Math.min(0.09, Math.max(6, now - P.n) / 1000)]);
+    }
+    Object.assign(P, { x, y, n: now });
+    if (this.down && Math.hypot(x - this.down.x, y - this.down.y) > (this.touch ? 10 : 4)) {
+      this.down.moved = true;
+    }
+    if (this.drag && this.down && this.down.held) this.drag(x, y);
+  }
+
+  release(event) {
+    const down = this.down;
+    if (!down || event.pointerId !== down.id) return;
+    this.down = null;
+    if (!this.active) return;
+    const cancelled = event.type === 'pointercancel';
+    if (this.touch && !cancelled && !down.held && !down.link && !down.moved && this.tap) {
+      this.tap(down.x, down.y);
+    }
+    if (this.drop) this.drop(down);
+    if (this.touch) this.P.x = this.P.y = -9999;
   }
 
   // box of an element, relative to the band

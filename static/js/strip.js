@@ -7,6 +7,8 @@
      (b) inter-channel dispersion: the lines fan apart while each one stays in its band.
    Windows caught by (a) are filled, windows only (b) sees are dashed. That distinction is
    what the MTSAD paper is about. Left alone, the strip bends a line itself now and then.
+   A finger takes the line it lands on and keeps it until it lifts; started away from the
+   lines, a vertical swipe scrolls the page as usual.
    With reduced motion it draws one still frame. */
 
 const CHANNELS = 3;
@@ -17,6 +19,7 @@ const THRESHOLD = 1;
 const GAIN = [1, 0.86, 1.13]; // each channel answers the shared trend with its own gain...
 const LAG = [0, 4.5, -3.8]; // ...and a small lag, so the bundle is correlated, not identical
 const ALPHA = [0.8, 0.62, 0.48];
+const GRIP = 34; // half-height, in px, of the middle zone where a finger takes the nearest line
 
 const wrap = document.querySelector('.hero-tsad');
 const canvas = wrap && wrap.querySelector('canvas');
@@ -39,7 +42,18 @@ if (canvas) {
   let last = 0;
 
   const bends = Array.from({ length: CHANNELS }, () => new Float32Array(SIZE));
-  const pointer = { on: false, x: 0, y: 0, px: 0, py: 0, moves: 0, cooldown: 0, far: 0 };
+  const pointer = {
+    on: false,
+    x: 0,
+    y: 0,
+    px: 0,
+    py: 0,
+    moves: 0,
+    cooldown: 0,
+    far: 0,
+    touch: false,
+    grip: 0,
+  };
   let held = -1; // the channel under the pointer
   const windows = []; // flagged windows, eased so that they do not flicker
 
@@ -110,24 +124,39 @@ if (canvas) {
     }
   }
 
+  // a finger is thick: it takes the nearest line, without having to cross it
+  function takeLine(x) {
+    let best = Math.abs(pointer.y - mid) < GRIP ? H : 16;
+    for (let c = 0; c < CHANNELS; c++) {
+      const away = value(c, x) - pointer.y;
+      if (Math.abs(away) < best) {
+        best = Math.abs(away);
+        held = c;
+        pointer.grip = away;
+      }
+    }
+  }
+
   function bendHeld(x, dt) {
-    const pull = Math.max(-H * 0.47, Math.min(H * 0.47, pointer.y - normal(held, x)));
+    const y = pointer.y + pointer.grip;
+    const pull = Math.max(-H * 0.47, Math.min(H * 0.47, y - normal(held, x)));
     pointer.far = Math.max(pointer.far, Math.abs(pull));
     const home = pointer.far > 12 && Math.abs(pull) < 2.5; // brought back to its place
-    if (home || pointer.y < 2 || pointer.y > H - 2) {
+    if (!pointer.touch && (home || pointer.y < 2 || pointer.y > H - 2)) {
       held = -1;
       pointer.cooldown = 0.25;
       return;
     }
     idle = 0;
     const moved = Math.abs(pointer.x - pointer.px) > 0.8;
-    for (let k = -18; k <= 24; k++) {
+    const wide = pointer.touch ? 1.8 : 1; // so that the bend shows on both sides of a finger
+    for (let k = Math.round(-18 * wide); k <= 24 * wide; k++) {
       const d = k * CELL;
       const j = cell(x + d);
       const now = bends[held][j];
-      const target = pull * Math.exp((-d * d) / (d < 0 ? 200 : 330));
+      const target = pull * Math.exp((-d * d) / ((d < 0 ? 200 : 330) * wide * wide));
       // behind the pointer the signal is already recorded: only ever add to it
-      const grows = Math.sign(target) === Math.sign(now) && Math.abs(target) > Math.abs(now);
+      const grows = target * now >= 0 && Math.abs(target) > Math.abs(now);
       if (d >= 0 || moved || grows) {
         bends[held][j] = now + (target - now) * Math.min(1, dt * (d >= -CELL ? 26 : 14));
       }
@@ -296,26 +325,42 @@ if (canvas) {
   resize();
 
   if (!still) {
-    const move = (e) => {
+    const place = (e) => {
       const r = canvas.getBoundingClientRect();
       const x = e.clientX - r.left;
       const y = e.clientY - r.top;
-      if (!pointer.on) Object.assign(pointer, { on: true, px: x, py: y, moves: 0 });
+      if (!pointer.on) Object.assign(pointer, { on: true, px: x, py: y, moves: 0, grip: 0 });
+      pointer.touch = e.pointerType === 'touch';
       pointer.moves++;
       pointer.x = x;
       pointer.y = y;
     };
     const leave = () => {
       pointer.on = false;
+      held = -1;
     };
     wrap.style.cursor = 'grab';
-    wrap.addEventListener('pointermove', move);
-    wrap.addEventListener('pointerdown', move);
+    wrap.addEventListener('pointerdown', (e) => {
+      if (!e.isPrimary) return;
+      place(e);
+      if (pointer.touch) takeLine(scroll + pointer.x);
+    });
+    wrap.addEventListener('pointermove', (e) => {
+      if (e.isPrimary) place(e);
+    });
     wrap.addEventListener('pointerleave', leave);
     wrap.addEventListener('pointercancel', leave);
     wrap.addEventListener('pointerup', (e) => {
       if (e.pointerType === 'touch') leave();
     });
+    // the page must not scroll while a finger holds a line
+    wrap.addEventListener(
+      'touchmove',
+      (e) => {
+        if (held >= 0 && e.cancelable) e.preventDefault();
+      },
+      { passive: false },
+    );
     new IntersectionObserver((entries) => {
       visible = entries[0].isIntersecting;
     }).observe(wrap);

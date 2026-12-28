@@ -157,62 +157,6 @@ export default class Summer extends Season {
     this.B = [];
     this.Q = [];
     this.ac = 0;
-    const pt = (v) => {
-      const b = c.getBoundingClientRect(),
-        z = b.width / this.w || 1;
-      return [(v.clientX - b.left) / z, (v.clientY - b.top) / z];
-    };
-    this.pt2 = pt;
-    this.mv = (v) => {
-      const D = this.dn;
-      if (!D) return;
-      const q = pt(v);
-      if (!D.on && Math.hypot(q[0] - D.x, q[1] - D.y) > 4) {
-        D.on = 1;
-        D.ox = D.x - D.b.x;
-        D.oy = D.y - D.b.y;
-        D.gx = D.b.x;
-        D.gy = D.b.y;
-        document.body.style.userSelect = 'none';
-        if (D.b.e) D.b.e.style.zIndex = 6;
-      }
-      if (D.on) {
-        D.gx = q[0] - D.ox;
-        D.gy = q[1] - D.oy;
-      }
-    };
-    this.up = () => {
-      const D = this.dn;
-      this.dn = null;
-      if (!D) return;
-      if (D.on) {
-        this.dg = 1;
-        setTimeout(() => {
-          this.dg = 0;
-        }, 90);
-        document.body.style.userSelect = '';
-        D.b.fr = 0.8;
-        const v = Math.hypot(D.b.vx, D.b.vy);
-        if (v > 430) {
-          D.b.vx *= 430 / v;
-          D.b.vy *= 430 / v;
-        }
-        if (D.b.e)
-          setTimeout(() => {
-            D.b.e.style.zIndex = '';
-          }, 1800);
-      } else if (!D.b.lk) this.press(D.b);
-    };
-    addEventListener('pointermove', this.mv);
-    addEventListener('pointerup', this.up);
-    addEventListener('pointercancel', this.up);
-    this.zone.addEventListener(
-      'touchmove',
-      (e) => {
-        if (this.dn && this.dn.on && e.cancelable) e.preventDefault();
-      },
-      { passive: false },
-    );
     return true;
   }
   fit() {
@@ -249,7 +193,6 @@ export default class Summer extends Season {
         const q = {
           e,
           lk: e.matches('a'),
-          dr: true,
           x: 0,
           y: 0,
           vx: 0,
@@ -262,11 +205,6 @@ export default class Summer extends Season {
           fr: 0,
         };
         if (q.lk) {
-          e.addEventListener('pointerdown', (v) => {
-            if (!this.active || v.button) return;
-            const t = this.pt2(v);
-            this.dn = { b: q, x: t[0], y: t[1] };
-          });
           e.addEventListener(
             'click',
             (v) => {
@@ -283,7 +221,6 @@ export default class Summer extends Season {
       });
       this.B.push({
         ring: 1,
-        dr: 1,
         x: 0,
         y: 0,
         vx: 0,
@@ -375,7 +312,7 @@ export default class Summer extends Season {
       });
     }
   }
-  press(b) {
+  push(b) {
     b.vz += 9;
     b.vx += (Math.random() - 0.5) * 30;
     this.rim(b, -0.9, 11);
@@ -401,20 +338,59 @@ export default class Summer extends Season {
       this.poke(X + b.w, Y + u, r, s);
     }
   }
-  tap(x, y) {
-    if (!this.active) return;
-    const Y = y;
+  // blocks and the buoy; `dn` is the one under the pointer, `on` once it is dragged
+  grab(x, y) {
     for (const b of [...this.B].reverse()) {
       if (b.off) continue;
       const dx = x - b.hx - b.x,
-        dy = Y - b.hy - b.y;
+        dy = y - b.hy - b.y;
       if (b.ring ? Math.hypot(dx, dy) < b.r + 5 : Math.abs(dx) < b.w && Math.abs(dy) < b.h) {
-        if (b.dr) this.dn = { b, x, y: Y };
-        else this.press(b);
-        return;
+        this.dn = { b, x, y };
+        return true;
       }
     }
-    this.splash(x, Y, 1);
+    return false;
+  }
+  drag(x, y) {
+    const D = this.dn;
+    if (!D) return;
+    if (!D.on && this.down.moved) {
+      D.on = 1;
+      D.ox = D.x - D.b.x;
+      D.oy = D.y - D.b.y;
+      document.body.style.userSelect = 'none';
+      if (D.b.e) D.b.e.style.zIndex = 6;
+    }
+    if (D.on) {
+      D.gx = x - D.ox;
+      D.gy = y - D.oy;
+    }
+  }
+  drop() {
+    const D = this.dn;
+    this.dn = null;
+    if (!D) return;
+    if (D.on) {
+      // the click that ends a drag must not follow the link
+      this.dg = 1;
+      setTimeout(() => {
+        this.dg = 0;
+      }, 90);
+      document.body.style.userSelect = '';
+      D.b.fr = 0.8;
+      const v = Math.hypot(D.b.vx, D.b.vy);
+      if (v > 430) {
+        D.b.vx *= 430 / v;
+        D.b.vy *= 430 / v;
+      }
+      if (D.b.e)
+        setTimeout(() => {
+          D.b.e.style.zIndex = '';
+        }, 1800);
+    } else if (!D.b.lk) this.push(D.b);
+  }
+  tap(x, y) {
+    this.splash(x, y, 1);
   }
   tick(dt) {
     if (!this.active) {

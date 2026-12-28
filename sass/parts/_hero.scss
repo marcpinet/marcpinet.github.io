@@ -194,7 +194,19 @@ body[data-page=""] main {
   width: 100%;
   height: 120px;
   margin: 0.4rem 0 1.2rem;
-  touch-action: pan-y; /* the strip follows a finger sideways, the page still scrolls */
+  touch-action: pan-y pinch-zoom;
+  -webkit-user-select: none;
+          user-select: none;
+  -webkit-touch-callout: none;
+
+  /* where the lines run: a finger pulls them there, and scrolls the page above and below
+     (same height as GRIP in js/strip.js) */
+  &::after {
+    content: "";
+    position: absolute;
+    inset: calc(50% - 34px) 0;
+    touch-action: none;
+  }
 
   & + script + script + h2 {
     margin-top: 1.6rem;
