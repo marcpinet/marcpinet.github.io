@@ -1,12 +1,12 @@
 {
-  "generated": "2026-12-29T12:27:52Z",
+  "generated": "2026-12-31T12:14:08Z",
   "papers": [
     {
       "slug": "anomalies-mtsad-univariate",
       "title": "Anomalies in Multivariate Time Series Benchmarks Are Mostly Univariate",
       "count": 8,
       "by_source": {
-        "scholar": 6,
+        "scholar": 5,
         "semanticscholar": 6,
         "openalex": 6
       },
@@ -70,7 +70,6 @@
           "arxiv": "2603.18941",
           "sources": [
             "openalex",
-            "scholar",
             "semanticscholar"
           ],
           "first_seen": "2026-11-24"
