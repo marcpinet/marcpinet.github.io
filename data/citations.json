@@ -1,12 +1,12 @@
 {
-  "generated": "2027-01-01T12:45:56Z",
+  "generated": "2027-01-02T11:23:44Z",
   "papers": [
     {
       "slug": "anomalies-mtsad-univariate",
       "title": "Anomalies in Multivariate Time Series Benchmarks Are Mostly Univariate",
       "count": 8,
       "by_source": {
-        "scholar": 5,
+        "scholar": 6,
         "semanticscholar": 6,
         "openalex": 6
       },
@@ -45,7 +45,7 @@
         },
         {
           "title": "ST-CCGN: Spatiotemporal Co-Clustering Graph Network for Multivariate Time-Series Anomaly Detection in Industrial Control Systems",
-          "authors": "Yawen Xue, Zeyu Yang, David K. Y. Yau, Ruilong Deng",
+          "authors": "Ya-Wen Xue, Ze-Yu Yang, David K. Y. Yau, Rui-Long Deng",
           "year": 2026,
           "date": "",
           "venue": "IEEE Transactions on Industrial Cyber-Physical Systems",
@@ -70,6 +70,7 @@
           "arxiv": "2603.18941",
           "sources": [
             "openalex",
+            "scholar",
             "semanticscholar"
           ],
           "first_seen": "2026-11-24"
